@@ -14,6 +14,18 @@ python retrydeck.py --help
 
 On December 23 the first command schedules M1 and B1 for 17 minutes. C1 needs ten minutes and is deferred. P1 is due tomorrow.
 
+Use `--subject` to give selected subjects the full time budget. Repeat it to
+include more subjects. Names match exactly, including case. Repeating a name
+has no effect. Unselected questions never appear in the deferred list.
+
+```sh
+python retrydeck.py example.csv --today 2026-12-23 --budget 20 --subject Chemistry
+python retrydeck.py example.csv --today 2026-12-23 --budget 20 --subject Chemistry --subject Biology
+```
+
+Chemistry alone schedules C1 for 10 minutes. Adding Biology schedules B1 too,
+for 15 minutes total. If no subject matches, the plan and deferred list are empty.
+
 ## Bring your own data
 
 Copy the header exactly and replace the example rows. Use UTF-8 CSV.

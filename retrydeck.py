@@ -4,10 +4,11 @@ from datetime import date
 FIELDS = "id subject prompt reviewed streak minutes"
 
 
-def analyze(rows, today=None, budget=25):
+def analyze(rows, today=None, budget=25, subjects=None):
     day = date.fromisoformat(today) if today else date.today()
     if budget < 1:
         raise ValueError("budget must be positive")
+    selected = set(subjects or ())
     due, seen = [], set()
     for row in rows:
         key = row["id"]
@@ -16,6 +17,8 @@ def analyze(rows, today=None, budget=25):
         if key in seen or last > day or streak < 0 or cost < 1:
             raise ValueError(f"check ID, date, streak and time for {key}")
         seen.add(key)
+        if selected and row["subject"] not in selected:
+            continue
         wait = (1, 3, 7, 14, 30)[min(streak, 4)]
         overdue = (day - last).days - wait
         if overdue >= 0:
@@ -35,6 +38,8 @@ def analyze(rows, today=None, budget=25):
 def options(parser):
     parser.add_argument("--today", help="YYYY-MM-DD, defaults to local date")
     parser.add_argument("--budget", type=int, default=25, help="minutes")
+    parser.add_argument("--subject", dest="subjects", action="append", metavar="SUBJECT",
+                        help="include this subject in the plan (repeat for more subjects)")
 
 
 def render(report):
